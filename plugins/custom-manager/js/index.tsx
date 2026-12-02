@@ -1,4 +1,8 @@
 import React from 'react'
+import { useStore } from 'zustand/react'
+/// <reference types="@valenced/themes-api/hidden" />
+import type { PluginApi, PreInitPluginApi } from '@valenced/plugins/types'
+import type { ThemesStoreState } from '@valenced/themes-api/store'
 import * as RN from 'react-native'
 import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
 import {
@@ -18,12 +22,10 @@ const THEMES_ROUTE = 'NOT_ZCX_MANAGER_THEMES'
 const REPOSITORY_URL = 'https://github.com/NOT-ZCX/my-valanced-plugins'
 const CREATOR_URL = 'https://github.com/NOT-ZCX'
 
-type PluginSettingsApi = {
-  PluginsPage: React.ComponentType<{ match: (info: PluginMatchInfo) => boolean }>
-  claimPlugins: (match: (info: PluginMatchInfo) => boolean) => () => void
-}
-
+type PluginSettingsApi = PluginApi['pluginSettings']
+type ThemesInternal = PreInitPluginApi['themesInternal']
 let pluginSettingsApi: PluginSettingsApi | undefined
+let themesInternal: ThemesInternal | undefined
 
 function isCustomPlugin(info: PluginMatchInfo) {
   return info.id.startsWith(PREFIX) && info.id !== MANAGER_ID
@@ -74,36 +76,87 @@ function ManageSoftwareScreen() {
 
 function ManagePluginsScreen() {
   const PluginsPage = pluginSettingsApi?.PluginsPage
+  const BrowsePage = pluginSettingsApi?.BrowsePage
   return (
     <RN.ScrollView contentContainerStyle={styles.page}>
-      <RN.Text style={styles.heading}>Manage Plugins</RN.Text>
-      <RN.Text style={styles.body}>
-        Installed regular plugins from the com.notzcx namespace.
-      </RN.Text>
+      <RN.Text style={styles.heading}>Plugins</RN.Text>
+      <RN.Text style={styles.body}>Installed plugins use Valenced's native enable, disable, settings, and update controls.</RN.Text>
+      <RN.Text style={styles.heading}>Installed plugins</RN.Text>
       {PluginsPage ? <PluginsPage match={isRegularCustomPlugin} /> : null}
+      <RN.Text style={styles.heading}>Available in your repository</RN.Text>
+      <RN.Text style={styles.body}>Newly published plugins appear after the repository refreshes. Use Valenced's supported install flow to add them.</RN.Text>
+      {BrowsePage ? <BrowsePage match={isRegularCustomPlugin} empty="No custom plugins are currently available." /> : null}
     </RN.ScrollView>
   )
+}
+
+function ThemePicker() {
+  const internal = themesInternal
+  if (!internal) return <RN.Text style={styles.body}>Valenced Themes API is unavailable.</RN.Text>
+  const store = internal.store.themesStore
+  const groups = useStore(store, (state: ThemesStoreState) => state.groups)
+  const providers = useStore(store, (state: ThemesStoreState) => state.providers)
+  const selected = useStore(store, (state: ThemesStoreState) => state.selected.colors)
+  const choices: Array<{key:string; plugin:string|null; group:string; theme:string; name:string; description?:string; provider?:string; active:boolean}> = [{
+    key:'discord', plugin:null, group:'', theme:'', name:'Discord default',
+    description:'Restore the standard Discord color palette.', active:!selected
+  }]
+  for (const [pluginId, pluginGroups] of Object.entries(groups)) {
+    for (const [groupId, group] of Object.entries(pluginGroups)) {
+      for (const [themeId, theme] of Object.entries(group.themes)) {
+        choices.push({
+          key:JSON.stringify([pluginId,groupId,themeId]), plugin:pluginId, group:groupId,
+          theme:themeId, name:theme.name, description:theme.description ?? group.description,
+          provider:providers[pluginId]?.name ?? pluginId,
+          active:selected?.plugin===pluginId && selected.group===groupId && selected.theme===themeId
+        })
+      }
+    }
+  }
+  const apply = async (choice: typeof choices[number]) => {
+    try {
+      if (choice.plugin === null) await internal.store.selectTheme(null)
+      else await internal.store.selectTheme(choice.plugin, choice.group, choice.theme)
+    } catch (error) { RN.Alert.alert('Unable to apply theme', String(error)) }
+  }
+  return <RN.View style={{gap:10}}>
+    {choices.map(choice => <RN.Pressable key={choice.key} onPress={() => apply(choice)}
+      style={{backgroundColor:choice.active?'#252943':'#202225',borderColor:choice.active?'#5865F2':'#34363C',borderWidth:1,borderRadius:12,padding:14,gap:5}}
+      accessibilityRole="button" accessibilityState={{selected:choice.active}}>
+      <RN.View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+        <RN.Text style={styles.heading}>{choice.name}</RN.Text>
+        {choice.active ? <RN.Text style={{color:'#A5B4FC',fontWeight:'700'}}>SELECTED</RN.Text> : null}
+      </RN.View>
+      {choice.provider ? <RN.Text style={styles.body}>{choice.provider}</RN.Text> : null}
+      {choice.description ? <RN.Text style={styles.body}>{choice.description}</RN.Text> : null}
+    </RN.Pressable>)}
+    {choices.length===1 ? <RN.Text style={styles.body}>No installed color themes yet. Browse theme plugins below.</RN.Text> : null}
+  </RN.View>
 }
 
 function ManageThemesScreen() {
   const PluginsPage = pluginSettingsApi?.PluginsPage
-  return (
-    <RN.ScrollView contentContainerStyle={styles.page}>
-      <RN.Text style={styles.heading}>Manage Themes</RN.Text>
-      <RN.Text style={styles.body}>
-        Installed theme plugins from the com.notzcx namespace. Choose individual color themes,
-        fonts, icons, and emoji packs in Valenced Settings → Themes.
-      </RN.Text>
-      {PluginsPage ? <PluginsPage match={isCustomTheme} /> : null}
-    </RN.ScrollView>
-  )
+  const BrowsePage = pluginSettingsApi?.BrowsePage
+  return <RN.ScrollView contentContainerStyle={styles.page}>
+    <RN.Text style={styles.heading}>Themes</RN.Text>
+    <RN.Text style={styles.body}>Choose an installed color theme. Valenced saves your selection and applies it immediately.</RN.Text>
+    <RN.Text style={styles.heading}>Choose a theme</RN.Text>
+    <ThemePicker />
+    <RN.Text style={styles.heading}>Installed theme plugins</RN.Text>
+    <RN.Text style={styles.body}>Use Valenced's native controls to enable or disable theme providers.</RN.Text>
+    {PluginsPage ? <PluginsPage match={isCustomTheme} /> : null}
+    <RN.Text style={styles.heading}>Available theme plugins</RN.Text>
+    {BrowsePage ? <BrowsePage match={isCustomTheme} empty="No custom theme plugins are currently available." /> : null}
+  </RN.ScrollView>
 }
 
 export default plugin({
+  preInit({ themesInternal: internal }) { themesInternal = internal },
   start({ pluginSettings, cleanup }) {
-    pluginSettingsApi = pluginSettings as PluginSettingsApi
+    pluginSettingsApi = pluginSettings
     cleanup(() => {
       pluginSettingsApi = undefined
+      themesInternal = undefined
     })
 
     cleanup(pluginSettings.claimPlugins(isCustomPlugin))
