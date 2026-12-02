@@ -1,7 +1,7 @@
 import type { PluginMatchInfo } from '@valenced/types/plugins/settings.plugins'
 
 const PREFIX = 'com.notzcx.'
-const MANAGER_ID = 'com.notzcx.custom-manager'
+const MANAGER_ID = 'com.notzcx.manager'
 const REPOSITORY_URL = 'https://github.com/NOT-ZCX/my-valanced-plugins'
 const CREATOR_URL = 'https://github.com/NOT-ZCX'
 
