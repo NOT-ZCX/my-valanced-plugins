@@ -10,9 +10,9 @@ function isCustomPlugin(info: PluginMatchInfo) {
 }
 
 function isCustomTheme(info: PluginMatchInfo) {
-  return isCustomPlugin(info) && info.dependencies.some(
-    dependency => dependency.id === 'valenced.api.themes',
-  )
+  // PluginMatchInfo.dependencies is a dependency map keyed by plugin ID,
+  // not an array. Use the same shape documented by Valenced.
+  return isCustomPlugin(info) && 'valenced.api.themes' in info.dependencies
 }
 
 function isRegularCustomPlugin(info: PluginMatchInfo) {
