@@ -2,9 +2,9 @@
   "format": 1,
   "id": "com.notzcx.manager",
   "name": "Manager",
-  "description": "Enables the Custom Manager settings page for NOT-ZCX custom plugins and themes.",
+  "description": "Adds a native Manager section to Discord Settings for NOT-ZCX custom plugins and themes.",
   "author": "NOT-ZCX (https://github.com/NOT-ZCX)",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "valenced.api": {
       "version": ">=1 <2"
