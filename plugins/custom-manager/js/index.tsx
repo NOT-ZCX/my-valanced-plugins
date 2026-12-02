@@ -1,6 +1,6 @@
+/// <reference types="@valenced/themes-api/hidden" />
 import React from 'react'
 import { useStore } from 'zustand/react'
-/// <reference types="@valenced/themes-api/hidden" />
 import type { PluginApi, PreInitPluginApi } from '@valenced/plugins/types'
 import type { ThemesStoreState } from '@valenced/themes-api/store'
 import * as RN from 'react-native'
@@ -91,8 +91,7 @@ function ManagePluginsScreen() {
 }
 
 function ThemePicker() {
-  const internal = themesInternal
-  if (!internal) return <RN.Text style={styles.body}>Valenced Themes API is unavailable.</RN.Text>
+  const internal = themesInternal!
   const store = internal.store.themesStore
   const groups = useStore(store, (state: ThemesStoreState) => state.groups)
   const providers = useStore(store, (state: ThemesStoreState) => state.providers)
