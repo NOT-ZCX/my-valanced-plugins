@@ -4,7 +4,7 @@
   "name": "Manager",
   "description": "Adds a Custom Software Manager section to Discord Settings for NOT-ZCX custom plugins and themes.",
   "author": "NOT-ZCX (https://github.com/NOT-ZCX)",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "dependencies": {
     "valenced.api": {
       "version": ">=1 <2"
