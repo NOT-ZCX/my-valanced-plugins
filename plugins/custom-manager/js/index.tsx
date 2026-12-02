@@ -36,7 +36,7 @@ function isRegularCustomPlugin(info: PluginMatchInfo) {
 }
 
 function ManagerScreen() {
-  const [tab, setTab] = useState<'manage' | 'plugins' | 'themes'>('manage')
+  const [tab, setTab] = useState<'software' | 'plugins' | 'themes'>('software')
   const styles = {
     page: { padding: 16, gap: 14 },
     tabs: { flexDirection: 'row' as const, gap: 8 },
@@ -56,12 +56,14 @@ function ManagerScreen() {
     <RN.ScrollView contentContainerStyle={styles.page}>
       <RN.View style={styles.tabs}>
         {([
-          ['manage', 'Manage Custom'],
-          ['plugins', 'Custom Plugins'],
-          ['themes', 'Custom Themes'],
+          ['software', 'Manage Software'],
+          ['plugins', 'Manage Plugins'],
+          ['themes', 'Manage Themes'],
         ] as const).map(([key, label]) => (
           <RN.Pressable
             key={key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tab === key }}
             onPress={() => setTab(key)}
             style={[styles.tab, tab === key ? styles.active : styles.inactive]}
           >
@@ -70,12 +72,12 @@ function ManagerScreen() {
         ))}
       </RN.View>
 
-      {tab === 'manage' ? (
+      {tab === 'software' ? (
         <RN.View style={{ gap: 10 }}>
-          <RN.Text style={styles.heading}>Manage your custom content</RN.Text>
+          <RN.Text style={styles.heading}>Manage your custom software</RN.Text>
           <RN.Text style={styles.body}>
-            Manage plugins and themes published under the com.notzcx namespace. Use each plugin's
-            controls to enable, disable, or open its options.
+            This page shows installed plugins and theme plugins published under the com.notzcx
+            namespace. Use each item's Valenced controls to enable, disable, or open its options.
           </RN.Text>
           <RN.Text style={styles.body}>
             Theme packs are selected separately in Settings → Themes. Disabling a theme plugin
@@ -91,7 +93,7 @@ function ManagerScreen() {
         </RN.View>
       ) : tab === 'plugins' ? (
         <RN.View style={{ gap: 10 }}>
-          <RN.Text style={styles.heading}>Custom Plugins</RN.Text>
+          <RN.Text style={styles.heading}>Manage Plugins</RN.Text>
           <RN.Text style={styles.body}>
             Installed regular plugins from the com.notzcx namespace.
           </RN.Text>
@@ -99,7 +101,7 @@ function ManagerScreen() {
         </RN.View>
       ) : (
         <RN.View style={{ gap: 10 }}>
-          <RN.Text style={styles.heading}>Custom Themes</RN.Text>
+          <RN.Text style={styles.heading}>Manage Themes</RN.Text>
           <RN.Text style={styles.body}>
             Installed theme plugins from the com.notzcx namespace. Choose individual color themes,
             fonts, icons, and emoji packs in Valenced Settings → Themes.
@@ -124,14 +126,14 @@ export default plugin({
       onSettingsModulesLoaded(() => {
         cleanup(
           registerSettingsSection(SECTION_ID, {
-            label: 'Manager',
+            label: 'Custom Software Manager',
             settings: [ROUTE_ID],
           }),
           registerSettingsItem(ROUTE_ID, {
             parent: null,
             type: 'route',
             IconComponent: () => <TableRowAssetIcon name="PuzzlePieceIcon" />,
-            useTitle: () => 'Manager',
+            useTitle: () => 'Custom Software Manager',
             screen: {
               route: ROUTE_ID,
               getComponent: () => ManagerScreen,
