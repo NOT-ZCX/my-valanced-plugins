@@ -1,17 +1,33 @@
+import React, { useState } from 'react'
+import * as RN from 'react-native'
+import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
+import {
+  onSettingsModulesLoaded,
+  refreshSettings,
+  registerSettingsItem,
+  registerSettingsSection,
+} from '@valenced/discord/modules/settings'
 import type { PluginMatchInfo } from '@valenced/types/plugins/settings.plugins'
 
 const PREFIX = 'com.notzcx.'
 const MANAGER_ID = 'com.notzcx.manager'
+const SECTION_ID = 'NOT_ZCX_MANAGER'
+const ROUTE_ID = 'NOT_ZCX_MANAGER_HOME'
 const REPOSITORY_URL = 'https://github.com/NOT-ZCX/my-valanced-plugins'
 const CREATOR_URL = 'https://github.com/NOT-ZCX'
+
+type PluginSettingsApi = {
+  PluginsPage: React.ComponentType<{ match: (info: PluginMatchInfo) => boolean }>
+  claimPlugins: (match: (info: PluginMatchInfo) => boolean) => () => void
+}
+
+let pluginSettingsApi: PluginSettingsApi | undefined
 
 function isCustomPlugin(info: PluginMatchInfo) {
   return info.id.startsWith(PREFIX) && info.id !== MANAGER_ID
 }
 
 function isCustomTheme(info: PluginMatchInfo) {
-  // PluginMatchInfo.dependencies is a dependency map keyed by plugin ID,
-  // not an array. Use the same shape documented by Valenced.
   return isCustomPlugin(info) && 'valenced.api.themes' in info.dependencies
 }
 
@@ -19,84 +35,112 @@ function isRegularCustomPlugin(info: PluginMatchInfo) {
   return isCustomPlugin(info) && !isCustomTheme(info)
 }
 
-function ManagerScreen({ api }: { api: any }) {
-  const React = api.unscoped.react.React
-  const RN = api.unscoped.react.ReactNative
-  const settings = api.pluginSettings
-  const [tab, setTab] = React.useState('manage')
-
+function ManagerScreen() {
+  const [tab, setTab] = useState<'manage' | 'plugins' | 'themes'>('manage')
   const styles = {
     page: { padding: 16, gap: 14 },
-    tabs: { flexDirection: 'row', gap: 8 },
-    tab: { flex: 1, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center' },
+    tabs: { flexDirection: 'row' as const, gap: 8 },
+    tab: { flex: 1, paddingVertical: 10, paddingHorizontal: 5, borderRadius: 10, alignItems: 'center' as const },
     active: { backgroundColor: '#5865F2' },
     inactive: { backgroundColor: '#303136' },
-    tabText: { color: '#FFFFFF', fontWeight: '600', fontSize: 12 },
-    heading: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
+    tabText: { color: '#FFFFFF', fontWeight: '600' as const, fontSize: 12 },
+    heading: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' as const },
     body: { color: '#B9BBBE', fontSize: 14, lineHeight: 20 },
-    link: { color: '#8EA1E1', fontWeight: '600', paddingVertical: 8 },
-  } as const
+    link: { color: '#8EA1E1', fontWeight: '600' as const, paddingVertical: 8 },
+  }
 
   const openLink = (url: string) => RN.Linking.openURL(url)
+  const PluginsPage = pluginSettingsApi?.PluginsPage
 
-  return React.createElement(
-    RN.ScrollView,
-    { contentContainerStyle: styles.page },
-    React.createElement(
-      RN.View,
-      { style: styles.tabs },
-      ...[
-        ['manage', 'Manage Custom'],
-        ['plugins', 'Custom Plugins'],
-        ['themes', 'Custom Themes'],
-      ].map(([key, label]) =>
-        React.createElement(
-          RN.Pressable,
-          {
-            key,
-            onPress: () => setTab(key),
-            style: [styles.tab, tab === key ? styles.active : styles.inactive],
-          },
-          React.createElement(RN.Text, { style: styles.tabText }, label),
-        ),
-      ),
-    ),
-    tab === 'manage'
-      ? React.createElement(
-          RN.View,
-          { style: { gap: 10 } },
-          React.createElement(RN.Text, { style: styles.heading }, 'Manage your custom content'),
-          React.createElement(RN.Text, { style: styles.body }, 'This list shows installed plugins and theme plugins whose IDs begin with com.notzcx. You can use each item’s Valenced enable/disable control here.'),
-          React.createElement(RN.Text, { style: styles.body }, 'Theme packs are selected separately in Valenced Settings → Themes. Disabling a theme plugin makes its provided packs unavailable.'),
-          React.createElement(RN.Pressable, { onPress: () => openLink(REPOSITORY_URL) },
-            React.createElement(RN.Text, { style: styles.link }, 'Open plugin repository ↗')),
-          React.createElement(RN.Pressable, { onPress: () => openLink(CREATOR_URL) },
-            React.createElement(RN.Text, { style: styles.link }, 'Creator: NOT-ZCX ↗')),
-          React.createElement(settings.PluginsPage, { match: isCustomPlugin }),
-        )
-      : tab === 'plugins'
-        ? React.createElement(
-            RN.View,
-            { style: { gap: 10 } },
-            React.createElement(RN.Text, { style: styles.heading }, 'Custom Plugins'),
-            React.createElement(RN.Text, { style: styles.body }, 'Installed regular plugins from your custom namespace. Use the controls on each plugin to enable or disable it.'),
-            React.createElement(settings.PluginsPage, { match: isRegularCustomPlugin }),
-          )
-        : React.createElement(
-            RN.View,
-            { style: { gap: 10 } },
-            React.createElement(RN.Text, { style: styles.heading }, 'Custom Themes'),
-            React.createElement(RN.Text, { style: styles.body }, 'Installed theme plugins from your custom namespace. Enable or disable them here. To choose an individual color theme, font pack, icon pack, or emoji pack, open Valenced Settings → Themes.'),
-            React.createElement(settings.PluginsPage, { match: isCustomTheme }),
-          ),
+  return (
+    <RN.ScrollView contentContainerStyle={styles.page}>
+      <RN.View style={styles.tabs}>
+        {([
+          ['manage', 'Manage Custom'],
+          ['plugins', 'Custom Plugins'],
+          ['themes', 'Custom Themes'],
+        ] as const).map(([key, label]) => (
+          <RN.Pressable
+            key={key}
+            onPress={() => setTab(key)}
+            style={[styles.tab, tab === key ? styles.active : styles.inactive]}
+          >
+            <RN.Text style={styles.tabText}>{label}</RN.Text>
+          </RN.Pressable>
+        ))}
+      </RN.View>
+
+      {tab === 'manage' ? (
+        <RN.View style={{ gap: 10 }}>
+          <RN.Text style={styles.heading}>Manage your custom content</RN.Text>
+          <RN.Text style={styles.body}>
+            Manage plugins and themes published under the com.notzcx namespace. Use each plugin's
+            controls to enable, disable, or open its options.
+          </RN.Text>
+          <RN.Text style={styles.body}>
+            Theme packs are selected separately in Settings → Themes. Disabling a theme plugin
+            makes its provided packs unavailable.
+          </RN.Text>
+          <RN.Pressable onPress={() => openLink(REPOSITORY_URL)}>
+            <RN.Text style={styles.link}>Open plugin repository ↗</RN.Text>
+          </RN.Pressable>
+          <RN.Pressable onPress={() => openLink(CREATOR_URL)}>
+            <RN.Text style={styles.link}>Creator: NOT-ZCX ↗</RN.Text>
+          </RN.Pressable>
+          {PluginsPage ? <PluginsPage match={isCustomPlugin} /> : null}
+        </RN.View>
+      ) : tab === 'plugins' ? (
+        <RN.View style={{ gap: 10 }}>
+          <RN.Text style={styles.heading}>Custom Plugins</RN.Text>
+          <RN.Text style={styles.body}>
+            Installed regular plugins from the com.notzcx namespace.
+          </RN.Text>
+          {PluginsPage ? <PluginsPage match={isRegularCustomPlugin} /> : null}
+        </RN.View>
+      ) : (
+        <RN.View style={{ gap: 10 }}>
+          <RN.Text style={styles.heading}>Custom Themes</RN.Text>
+          <RN.Text style={styles.body}>
+            Installed theme plugins from the com.notzcx namespace. Choose individual color themes,
+            fonts, icons, and emoji packs in Valenced Settings → Themes.
+          </RN.Text>
+          {PluginsPage ? <PluginsPage match={isCustomTheme} /> : null}
+        </RN.View>
+      )}
+    </RN.ScrollView>
   )
 }
 
 export default plugin({
   start({ pluginSettings, cleanup }) {
+    pluginSettingsApi = pluginSettings as PluginSettingsApi
+    cleanup(() => {
+      pluginSettingsApi = undefined
+    })
+
     cleanup(pluginSettings.claimPlugins(isCustomPlugin))
-  },
-  SettingsComponent({ api }) {
-    return ManagerScreen({ api })
+
+    cleanup(
+      onSettingsModulesLoaded(() => {
+        cleanup(
+          registerSettingsSection(SECTION_ID, {
+            label: 'Manager',
+            settings: [ROUTE_ID],
+          }),
+          registerSettingsItem(ROUTE_ID, {
+            parent: null,
+            type: 'route',
+            IconComponent: () => <TableRowAssetIcon name="PuzzlePieceIcon" />,
+            useTitle: () => 'Manager',
+            screen: {
+              route: ROUTE_ID,
+              getComponent: () => ManagerScreen,
+            },
+          } as any),
+          refreshSettings,
+        )
+        refreshSettings()
+      }),
+    )
   },
 })
