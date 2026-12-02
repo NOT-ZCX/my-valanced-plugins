@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import * as RN from 'react-native'
 import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
 import {
@@ -12,7 +12,9 @@ import type { PluginMatchInfo } from '@valenced/types/plugins/settings.plugins'
 const PREFIX = 'com.notzcx.'
 const MANAGER_ID = 'com.notzcx.manager'
 const SECTION_ID = 'NOT_ZCX_MANAGER'
-const ROUTE_ID = 'NOT_ZCX_MANAGER_HOME'
+const SOFTWARE_ROUTE = 'NOT_ZCX_MANAGER_SOFTWARE'
+const PLUGINS_ROUTE = 'NOT_ZCX_MANAGER_PLUGINS'
+const THEMES_ROUTE = 'NOT_ZCX_MANAGER_THEMES'
 const REPOSITORY_URL = 'https://github.com/NOT-ZCX/my-valanced-plugins'
 const CREATOR_URL = 'https://github.com/NOT-ZCX'
 
@@ -35,80 +37,64 @@ function isRegularCustomPlugin(info: PluginMatchInfo) {
   return isCustomPlugin(info) && !isCustomTheme(info)
 }
 
-function ManagerScreen() {
-  const [tab, setTab] = useState<'software' | 'plugins' | 'themes'>('software')
-  const styles = {
-    page: { padding: 16, gap: 14 },
-    tabs: { flexDirection: 'row' as const, gap: 8 },
-    tab: { flex: 1, paddingVertical: 10, paddingHorizontal: 5, borderRadius: 10, alignItems: 'center' as const },
-    active: { backgroundColor: '#5865F2' },
-    inactive: { backgroundColor: '#303136' },
-    tabText: { color: '#FFFFFF', fontWeight: '600' as const, fontSize: 12 },
-    heading: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' as const },
-    body: { color: '#B9BBBE', fontSize: 14, lineHeight: 20 },
-    link: { color: '#8EA1E1', fontWeight: '600' as const, paddingVertical: 8 },
-  }
+const styles = {
+  page: { padding: 16, gap: 14 },
+  heading: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' as const },
+  body: { color: '#B9BBBE', fontSize: 14, lineHeight: 20 },
+  link: { color: '#8EA1E1', fontWeight: '600' as const, paddingVertical: 8 },
+}
 
-  const openLink = (url: string) => RN.Linking.openURL(url)
+function openLink(url: string) {
+  RN.Linking.openURL(url)
+}
+
+function ManageSoftwareScreen() {
   const PluginsPage = pluginSettingsApi?.PluginsPage
-
   return (
     <RN.ScrollView contentContainerStyle={styles.page}>
-      <RN.View style={styles.tabs}>
-        {([
-          ['software', 'Manage Software'],
-          ['plugins', 'Manage Plugins'],
-          ['themes', 'Manage Themes'],
-        ] as const).map(([key, label]) => (
-          <RN.Pressable
-            key={key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === key }}
-            onPress={() => setTab(key)}
-            style={[styles.tab, tab === key ? styles.active : styles.inactive]}
-          >
-            <RN.Text style={styles.tabText}>{label}</RN.Text>
-          </RN.Pressable>
-        ))}
-      </RN.View>
+      <RN.Text style={styles.heading}>Manage your custom software</RN.Text>
+      <RN.Text style={styles.body}>
+        This page shows installed plugins and theme plugins published under the com.notzcx
+        namespace. Use each item's Valenced controls to enable, disable, or open its options.
+      </RN.Text>
+      <RN.Text style={styles.body}>
+        Theme packs are selected separately in Settings → Themes. Disabling a theme plugin
+        makes its provided packs unavailable.
+      </RN.Text>
+      <RN.Pressable onPress={() => openLink(REPOSITORY_URL)}>
+        <RN.Text style={styles.link}>Open plugin repository ↗</RN.Text>
+      </RN.Pressable>
+      <RN.Pressable onPress={() => openLink(CREATOR_URL)}>
+        <RN.Text style={styles.link}>Creator: NOT-ZCX ↗</RN.Text>
+      </RN.Pressable>
+      {PluginsPage ? <PluginsPage match={isCustomPlugin} /> : null}
+    </RN.ScrollView>
+  )
+}
 
-      {tab === 'software' ? (
-        <RN.View style={{ gap: 10 }}>
-          <RN.Text style={styles.heading}>Manage your custom software</RN.Text>
-          <RN.Text style={styles.body}>
-            This page shows installed plugins and theme plugins published under the com.notzcx
-            namespace. Use each item's Valenced controls to enable, disable, or open its options.
-          </RN.Text>
-          <RN.Text style={styles.body}>
-            Theme packs are selected separately in Settings → Themes. Disabling a theme plugin
-            makes its provided packs unavailable.
-          </RN.Text>
-          <RN.Pressable onPress={() => openLink(REPOSITORY_URL)}>
-            <RN.Text style={styles.link}>Open plugin repository ↗</RN.Text>
-          </RN.Pressable>
-          <RN.Pressable onPress={() => openLink(CREATOR_URL)}>
-            <RN.Text style={styles.link}>Creator: NOT-ZCX ↗</RN.Text>
-          </RN.Pressable>
-          {PluginsPage ? <PluginsPage match={isCustomPlugin} /> : null}
-        </RN.View>
-      ) : tab === 'plugins' ? (
-        <RN.View style={{ gap: 10 }}>
-          <RN.Text style={styles.heading}>Manage Plugins</RN.Text>
-          <RN.Text style={styles.body}>
-            Installed regular plugins from the com.notzcx namespace.
-          </RN.Text>
-          {PluginsPage ? <PluginsPage match={isRegularCustomPlugin} /> : null}
-        </RN.View>
-      ) : (
-        <RN.View style={{ gap: 10 }}>
-          <RN.Text style={styles.heading}>Manage Themes</RN.Text>
-          <RN.Text style={styles.body}>
-            Installed theme plugins from the com.notzcx namespace. Choose individual color themes,
-            fonts, icons, and emoji packs in Valenced Settings → Themes.
-          </RN.Text>
-          {PluginsPage ? <PluginsPage match={isCustomTheme} /> : null}
-        </RN.View>
-      )}
+function ManagePluginsScreen() {
+  const PluginsPage = pluginSettingsApi?.PluginsPage
+  return (
+    <RN.ScrollView contentContainerStyle={styles.page}>
+      <RN.Text style={styles.heading}>Manage Plugins</RN.Text>
+      <RN.Text style={styles.body}>
+        Installed regular plugins from the com.notzcx namespace.
+      </RN.Text>
+      {PluginsPage ? <PluginsPage match={isRegularCustomPlugin} /> : null}
+    </RN.ScrollView>
+  )
+}
+
+function ManageThemesScreen() {
+  const PluginsPage = pluginSettingsApi?.PluginsPage
+  return (
+    <RN.ScrollView contentContainerStyle={styles.page}>
+      <RN.Text style={styles.heading}>Manage Themes</RN.Text>
+      <RN.Text style={styles.body}>
+        Installed theme plugins from the com.notzcx namespace. Choose individual color themes,
+        fonts, icons, and emoji packs in Valenced Settings → Themes.
+      </RN.Text>
+      {PluginsPage ? <PluginsPage match={isCustomTheme} /> : null}
     </RN.ScrollView>
   )
 }
@@ -127,18 +113,38 @@ export default plugin({
         cleanup(
           registerSettingsSection(SECTION_ID, {
             label: 'Custom Software Manager',
-            settings: [ROUTE_ID],
+            settings: [SOFTWARE_ROUTE, PLUGINS_ROUTE, THEMES_ROUTE],
           }),
-          registerSettingsItem(ROUTE_ID, {
+          registerSettingsItem(SOFTWARE_ROUTE, {
             parent: null,
             type: 'route',
             IconComponent: () => <TableRowAssetIcon name="PuzzlePieceIcon" />,
-            useTitle: () => 'Custom Software Manager',
+            useTitle: () => 'Manage Software',
             screen: {
-              route: ROUTE_ID,
-              getComponent: () => ManagerScreen,
+              route: SOFTWARE_ROUTE,
+              getComponent: () => ManageSoftwareScreen,
             },
-          } as any),
+          }),
+          registerSettingsItem(PLUGINS_ROUTE, {
+            parent: null,
+            type: 'route',
+            IconComponent: () => <TableRowAssetIcon name="PuzzlePieceIcon" />,
+            useTitle: () => 'Manage Plugins',
+            screen: {
+              route: PLUGINS_ROUTE,
+              getComponent: () => ManagePluginsScreen,
+            },
+          }),
+          registerSettingsItem(THEMES_ROUTE, {
+            parent: null,
+            type: 'route',
+            IconComponent: () => <TableRowAssetIcon name="PuzzlePieceIcon" />,
+            useTitle: () => 'Manage Themes',
+            screen: {
+              route: THEMES_ROUTE,
+              getComponent: () => ManageThemesScreen,
+            },
+          }),
           refreshSettings,
         )
         refreshSettings()
