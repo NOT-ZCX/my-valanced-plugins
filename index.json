@@ -235,7 +235,7 @@
       "description": "Adds a Custom Software Manager section to Discord Settings for NOT-ZCX custom plugins and themes.",
       "author": "NOT-ZCX (https://github.com/NOT-ZCX)",
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -314,6 +314,25 @@
               "version": "*"
             },
             "valenced.settings.plugins": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.5": {
+          "url": "https://not-zcx.github.io/my-valanced-plugins/pool/com.notzcx.manager@1.0.5.zip",
+          "sha256": "4b297a9b3419a401ead3c2d52d8b42b408296392399e93cb480bf347ccf802f2",
+          "size": 2573,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings.plugins": {
+              "version": "*"
+            },
+            "valenced.api.themes": {
               "version": "*"
             }
           }
