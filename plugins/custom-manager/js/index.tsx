@@ -69,7 +69,7 @@ function ManageSoftwareScreen() {
       <RN.Pressable onPress={() => openLink(CREATOR_URL)}>
         <RN.Text style={styles.link}>Creator: NOT-ZCX ↗</RN.Text>
       </RN.Pressable>
-      {PluginsPage ? <PluginsPage match={isCustomPlugin} /> : null}
+      {PluginsPage ? <PluginsPage match={isCustomPlugin} onBrowse={() => openLink(REPOSITORY_URL)} /> : null}
     </RN.ScrollView>
   )
 }
@@ -82,7 +82,7 @@ function ManagePluginsScreen() {
       <RN.Text style={styles.heading}>Plugins</RN.Text>
       <RN.Text style={styles.body}>Installed plugins use Valenced's native enable, disable, settings, and update controls.</RN.Text>
       <RN.Text style={styles.heading}>Installed plugins</RN.Text>
-      {PluginsPage ? <PluginsPage match={isRegularCustomPlugin} /> : null}
+      {PluginsPage ? <PluginsPage match={isRegularCustomPlugin} onBrowse={() => openLink(REPOSITORY_URL)} /> : null}
       <RN.Text style={styles.heading}>Available in your repository</RN.Text>
       <RN.Text style={styles.body}>Newly published plugins appear after the repository refreshes. Use Valenced's supported install flow to add them.</RN.Text>
       {BrowsePage ? <BrowsePage match={isRegularCustomPlugin} empty="No custom plugins are currently available." /> : null}
@@ -143,7 +143,7 @@ function ManageThemesScreen() {
     <ThemePicker />
     <RN.Text style={styles.heading}>Installed theme plugins</RN.Text>
     <RN.Text style={styles.body}>Use Valenced's native controls to enable or disable theme providers.</RN.Text>
-    {PluginsPage ? <PluginsPage match={isCustomTheme} /> : null}
+    {PluginsPage ? <PluginsPage match={isCustomTheme} onBrowse={() => openLink(REPOSITORY_URL)} /> : null}
     <RN.Text style={styles.heading}>Available theme plugins</RN.Text>
     {BrowsePage ? <BrowsePage match={isCustomTheme} empty="No custom theme plugins are currently available." /> : null}
   </RN.ScrollView>
