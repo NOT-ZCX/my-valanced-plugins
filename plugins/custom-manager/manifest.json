@@ -1,8 +1,8 @@
 {
   "format": 1,
-  "id": "com.notzcx.custom-manager",
-  "name": "Custom Manager",
-  "description": "A settings hub for managing NOT-ZCX custom plugins and theme plugins.",
+  "id": "com.notzcx.manager",
+  "name": "Manager",
+  "description": "Enables the Custom Manager settings page for NOT-ZCX custom plugins and themes.",
   "author": "NOT-ZCX (https://github.com/NOT-ZCX)",
   "version": "1.0.0",
   "dependencies": {
