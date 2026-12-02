@@ -235,13 +235,29 @@
       "description": "Enables the Custom Manager settings page for NOT-ZCX custom plugins and themes.",
       "author": "NOT-ZCX (https://github.com/NOT-ZCX)",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://not-zcx.github.io/my-valanced-plugins/pool/com.notzcx.manager@1.0.0.zip",
           "sha256": "172324dc047ee1d27e98520026122e44aa55d0d26bc0acec7cd1ffcbcc5cf7cb",
           "size": 1640,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings.plugins": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://not-zcx.github.io/my-valanced-plugins/pool/com.notzcx.manager@1.0.1.zip",
+          "sha256": "50aaf0d488f4e234e26be6c56c44a5bd7d6982aa5dfefb6d995cef14fc568bb7",
+          "size": 1634,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
