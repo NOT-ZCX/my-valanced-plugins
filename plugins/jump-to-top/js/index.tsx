@@ -6,6 +6,7 @@ import { ChannelType } from '@vencord/discord-types/enums'
 import { React } from '@valenced/react'
 import { getAssetIdByName } from '@valenced/assets'
 import { lookupModule } from '@valenced/modules/finders'
+import { ConstantsModuleId } from '@valenced/discord/common/constants'
 import { withDependencies, withProps } from '@valenced/modules/finders/filters'
 import { proxify } from '@valenced/utils/proxy'
 import { Stores } from '@valenced/discord/flux'
@@ -33,7 +34,7 @@ const ChannelRouter: ChannelRouter = proxify(() => {
   const { relative, ordered } = withDependencies
   const [module] = lookupModule(
     withProps('transitionToChannel', 'transitionToThread').and(
-      withDependencies(ordered([/* ConstantsModuleId resolved by module shape */])),
+      withDependencies(ordered([ConstantsModuleId, relative(1), relative(2)])),
     ),
   )
   return module
