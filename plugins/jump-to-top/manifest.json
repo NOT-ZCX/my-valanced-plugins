@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "com.notzcx.jump-to-top",
+  "name": "Jump to Top",
+  "description": "Adds a button above Discord's Jump to Bottom button to jump to the first message in the current channel.",
+  "author": "NOT-ZCX (https://github.com/NOT-ZCX)",
+  "version": "1.0.0",
+  "dependencies": {
+    "valenced.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
