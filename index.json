@@ -230,6 +230,29 @@
         }
       }
     },
+    "com.notzcx.jump-to-top": {
+      "name": "Jump to Top",
+      "description": "Adds a button above Discord's Jump to Bottom button to jump to the first message in the current channel.",
+      "author": "NOT-ZCX (https://github.com/NOT-ZCX)",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://not-zcx.github.io/my-valanced-plugins/pool/com.notzcx.jump-to-top@1.0.0.zip",
+          "sha256": "80b2574e9858cc714677d7bf2526708d9b297563fbf90154bbd0f10d491aa5fe",
+          "size": 383,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "com.notzcx.manager": {
       "name": "Manager",
       "description": "Adds a Custom Software Manager section to Discord Settings for NOT-ZCX custom plugins and themes.",
