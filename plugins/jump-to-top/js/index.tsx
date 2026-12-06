@@ -40,8 +40,13 @@ const ChannelRouter: ChannelRouter = proxify(() => {
   return module
 }, { hint: {} })!
 
-const ArrowUpIcon = getAssetIdByName('ArrowLargeUpIcon')!
-const ArrowDownIcon = getAssetIdByName('ArrowLargeDownIcon')!
+const Icons = proxify(
+  () => ({
+    ArrowLargeUpIcon: getAssetIdByName('ArrowLargeUpIcon')!,
+    ArrowLargeDownIcon: getAssetIdByName('ArrowLargeDownIcon')!,
+  }),
+  { cache: true, hint: {} },
+)
 
 function jumpToTop(channelId: string, isDifferentChannel: boolean) {
   if (isDifferentChannel) ChannelRouter.transitionToChannel(channelId)
@@ -56,7 +61,7 @@ function jumpToTop(channelId: string, isDifferentChannel: boolean) {
 type IconButtonElement = React.ReactElement<DiscordModules.Components.IconButtonProps>
 
 function isJumpToBottomButton(button: IconButtonElement) {
-  return button?.props?.icon === ArrowDownIcon
+  return button?.props?.icon === Icons.ArrowLargeDownIcon
 }
 
 function patch(JumpToPresentButton: any, cleanup: PluginCleanupApi) {
@@ -69,7 +74,7 @@ function patch(JumpToPresentButton: any, cleanup: PluginCleanupApi) {
     const channel = ChannelStore.getChannel(props.channelId)
     const isDifferentChannel = channel?.type === ChannelType.GUILD_VOICE
     const topButton = React.cloneElement(bottomButton, {
-      icon: ArrowUpIcon,
+      icon: Icons.ArrowLargeUpIcon,
       onPress: () => jumpToTop(props.channelId, isDifferentChannel),
       accessibilityLabel: 'Jump to Top',
     })
@@ -84,7 +89,12 @@ function patch(JumpToPresentButton: any, cleanup: PluginCleanupApi) {
 }
 
 export default plugin({
-  start({ cleanup }: PluginApi) {
+  start(api: PluginApi) {
+    const { cleanup, plugin: pluginApi } = api
+    // If this plugin is installed after Discord's modules have loaded, reload
+    // so the JumpToPresentButton patch can be registered.
+    if (pluginApi.startedLate) pluginApi.requireReload()
+
     cleanup(getModules(
       withName('JumpToPresentButton'),
       module => patch(module, cleanup),
